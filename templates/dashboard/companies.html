@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<h1 class="h3">Companies</h1>
+<form method="get" class="mb-3 d-flex gap-2"><input class="form-control" name="q" value="{{ request.GET.q }}" aria-label="Company name"><button class="btn btn-outline-primary">Search</button></form>
+{% if user.is_staff %}<form method="post" enctype="multipart/form-data" class="mb-3 d-flex gap-2 flex-wrap">{% csrf_token %}<input class="form-control w-auto" type="file" name="csv" accept=".csv" aria-label="CSV file"><button class="btn btn-primary">Import companies</button><a href="{% url 'admin:companies_company_add' %}">Add one company</a></form>{% endif %}
+<div class="table-responsive"><table class="table"><tr><th>Company</th><th>Website</th><th>Careers page</th><th>Website verified</th><th>Jobs</th></tr>
+{% for c in page %}<tr><td><a href="{% url 'company' c.pk %}">{{ c.name }}</a></td><td>{{ c.domain }}</td><td>{% for s in c.sources.all %}<div><a href="{{ s.url }}" rel="noopener noreferrer">{{ s.get_ats_type_display }}</a>, {{ s.is_active|yesno:"active,paused" }}</div>{% empty %}Not found yet{% endfor %}</td><td>{{ c.is_verified|yesno:"Yes,No" }}</td><td>{{ c.job_count }}</td></tr>
+{% empty %}<tr><td colspan="5">No companies yet. Import a CSV to begin.</td></tr>{% endfor %}</table></div>{% include "dashboard/pager.html" %}{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="h3">Your profile</h1>
+<form method="post" enctype="multipart/form-data" class="mb-4">{% csrf_token %}
+<label for="resume" class="form-label">Resume (PDF or DOCX, up to 2 MB). Saved uploads: {{ resumes }}</label>
+<input class="form-control mb-2" type="file" id="resume" name="resume" accept=".pdf,.docx">
+<button name="action" value="upload" class="btn btn-outline-primary">Upload resume</button>
+<button name="action" value="delete" class="btn btn-outline-danger">Delete saved resumes</button></form>
+<form method="post">{% csrf_token %}{{ form.as_p }}<h2 class="h5">Skills</h2>
+{% for skill, level in skills %}<div class="row mb-2"><label class="col-5 col-md-3" for="s{{ skill.pk }}">{{ skill.name }}</label>
+<div class="col-7 col-md-4"><select class="form-select" id="s{{ skill.pk }}" name="skill_{{ skill.pk }}"><option value="">Not my skill</option>
+{% for value, label in levels %}<option value="{{ value }}" {% if value == level %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>{% endfor %}
+<button name="action" value="save" class="btn btn-primary">Save profile</button></form>{% endblock %}

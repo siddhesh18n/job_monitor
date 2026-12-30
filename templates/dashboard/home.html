@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<h1 class="h3">Job monitor</h1>
+<div class="row g-2 mb-4">{% for label, value in stats %}<div class="col-6 col-md"><div class="border rounded p-2"><div class="h4 mb-0">{{ value }}</div><div class="small">{{ label }}</div></div></div>{% if forloop.counter == 5 %}<div class="w-100"></div>{% endif %}{% endfor %}</div>
+<h2 class="h5">Latest jobs</h2>{% include "dashboard/job_table.html" %}{% endblock %}

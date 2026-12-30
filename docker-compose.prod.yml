@@ -1,0 +1,35 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment: {POSTGRES_HOST: db, REDIS_URL: "redis://redis:6379/0"}
+  volumes: ["private:/app/private"]
+  restart: unless-stopped
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_started}
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency 4
+  beat:
+    <<: *app
+    command: celery -A config beat -l info -s /tmp/beat
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN} --to web:8000
+    volumes: [caddy:/data]
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: {POSTGRES_DB: "${POSTGRES_DB}", POSTGRES_USER: "${POSTGRES_USER}", POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"], interval: 5s, retries: 10}
+  redis:
+    image: redis:7
+    restart: unless-stopped
+volumes: {pgdata: {}, private: {}, caddy: {}}

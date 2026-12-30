@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<h1 class="h3">Jobs ({{ page.paginator.count }})</h1>
+<form method="get" class="row g-2 mb-3">{{ form.non_field_errors }}{% for f in form %}<div class="col-6 col-md-3"><label class="form-label small mb-0" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+<div class="col-12"><button class="btn btn-primary">Search</button> <button class="btn btn-outline-secondary" name="export" value="1">Download CSV</button> <a href="{% url 'jobs' %}">Clear filters</a></div></form>
+{% include "dashboard/job_table.html" with jobs=page %}{% include "dashboard/pager.html" %}{% endblock %}

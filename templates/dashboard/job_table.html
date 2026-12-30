@@ -1,0 +1,6 @@
+<div class="table-responsive"><table class="table"><tr><th>Job</th><th>Company</th><th>Location</th><th>Experience</th><th>Posted</th><th>First seen</th><th>Status</th><th>Match</th></tr>
+{% for j in jobs %}<tr><td><a href="{{ j.application_url }}" target="_blank" rel="noopener noreferrer">{{ j.title }}</a></td><td>{{ j.company }}<div class="small">{{ j.source.get_ats_type_display }}</div></td>
+<td>{{ j.location|default:"Not stated" }}</td><td>{% if j.experience_min is not None %}{{ j.experience_min|floatformat }}–{{ j.experience_max|floatformat }} years{% else %}Not stated{% endif %}</td>
+<td>{{ j.posted_at|date:"d M Y"|default:"Not stated" }}</td><td>{{ j.first_seen_at|date:"d M Y" }}</td>
+<td>{{ j.get_status_display }}<div class="small">{{ j.status_reason }} {% if j.last_verified_at %}({{ j.last_verified_at|date:"d M, H:i" }}){% endif %}</div></td><td>{{ j.score|default_if_none:"" }}</td></tr>
+{% empty %}<tr><td colspan="8">No jobs yet for this view. Collect jobs or remove a filter.</td></tr>{% endfor %}</table></div>
